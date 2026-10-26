@@ -10,46 +10,70 @@ import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.seconds
 
 import com.blendedxr.gls.agent.actions.DeviceActions
+import com.blendedxr.gls.agent.config.AgentSettings
 
-class HubClient(private val url: String,
-                private val deviceId: String,
-                private val deviceName: String,
+class HubClient(private val settings: AgentSettings,
                 private val actions: DeviceActions) {
 
-    private val connection: HubConnection = HubConnectionBuilder.create(url).build()
+    private var connection: HubConnection? = null
+    private var connectedUrl: String? = null
+    private val connectedLogMessage = "Connected to hub and said Hello"
+    private val failedConnectionMessage = "Hub connection failed"
+    private val hubClientNotConfiguredMessage = "Not configured yet, waiting"
 
-    init {
-        connection.on("Launch", { packageName:String ->
-            val result = actions.launch(packageName)
-            Log.i(TAG, "Launch: $result")
+    //init {
+    //    connection?.on("Launch", { packageName:String ->
+    //        val result = actions.launch(packageName)
+    //        Log.i(TAG, "Launch: $result")
+    //    }, String::class.java)
+    //}
+    private fun buildConnection(url: String): HubConnection {
+        val built = HubConnectionBuilder.create(url).build()
+        built.on("Launch", { packageName: String ->
+            Log.i(TAG, "Launch: ${actions.launch(packageName)}")
         }, String::class.java)
+        built.onClosed { HubStatus.connected = false }
+        return built
     }
-    private suspend fun connect() {
+    private suspend fun connect(url: String, id: String, name: String) {
+        connection?.stop()
+        val fresh = buildConnection(url)
+        connection = fresh
         try {
-            connection.start().await()
-            connection.invoke("Hello", deviceId, deviceName, "").await()
+            fresh.start().await()
+            fresh.invoke("Hello", id, name, "").await()
+            connectedUrl = url
             HubStatus.connected = true
-            Log.i(TAG, "Connected to hub and said Hello")
+            Log.i(TAG, connectedLogMessage)
         } catch (e: Exception) {
             if (e is CancellationException) {
                 throw e
             }
-            Log.e(TAG, "Hub connection failed: ${e.message}", e)
+            Log.e(TAG, failedConnectionMessage + ": ${e.message}", e)
             HubStatus.connected = false
-            connection.stop()
         }
     }
 
     suspend fun run() {
         while (true) {
-            if (connection.connectionState != HubConnectionState.CONNECTED) {
-                connect()
+            val url = settings.hubUrl
+            val id = settings.deviceId
+            if (!settings.isConfigured || url == null || id == null) {
+                Log.i(TAG, hubClientNotConfiguredMessage)
+            } else {
+                val current = connection
+                val needsConnected = current == null ||
+                        current.connectionState != HubConnectionState.CONNECTED
+                if (needsConnected) {
+                    connect(url, id, settings.deviceName ?: id)
+                }
             }
             delay(RETRY_DELAY)
         }
     }
     fun stop() {
-        connection.stop()
+        connection?.stop()
+        HubStatus.connected = false
     }
 
     companion object {

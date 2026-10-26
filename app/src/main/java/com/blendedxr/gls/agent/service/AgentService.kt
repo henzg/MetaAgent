@@ -24,21 +24,28 @@ import com.blendedxr.gls.agent.config.AgentSettings
 
 class AgentService : Service() {
 
+    private val onCreateMessage = "AgentService created"
+
     override fun onCreate() {
         super.onCreate()
         startForeground(NOTIFICATION_ID, buildNotification(),
             ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
-        hubClient = HubClient(HUB_URL, DEVICE_ID, DEVICE_NAME, DeviceActions(this))
+        hubClient = HubClient(AgentSettings(this), DeviceActions(this))
         scope.launch { hubClient.run() }
-        Log.i(TAG, "AgentService created")
+        Log.i(TAG, onCreateMessage)
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         Log.i(TAG, "AgentService started, pid=${android.os.Process.myPid()}")
 
         Handler(Looper.getMainLooper()).postDelayed({
-            val ok = AgentAccessibilityService.instance?.launchPackage(STARTUP_APP)
-            Log.i(TAG, "launch result: $ok")
+            val target = AgentSettings(this).autoLaunchPackage
+            if (target.isNullOrBlank()) {
+                Log.i(TAG, "No auto-launch app configured")
+                return@postDelayed
+            }
+            val ok = AgentAccessibilityService.instance?.launchPackage(target)
+            Log.i(TAG, "launch result $target:$ok")
         },LAUNCH_DELAY_MS)
         return START_STICKY
     }
@@ -72,11 +79,6 @@ class AgentService : Service() {
         private const val CHANNEL_ID = "agent"
         private const val NOTIFICATION_ID = 69
         private const val LAUNCH_DELAY_MS = 20_000L
-        // hub
-        private const val HUB_URL = AgentSettings.KEY_HUB_URL
-        private const val DEVICE_ID = AgentSettings.KEY_DEVICE_ID
-        private const val DEVICE_NAME = AgentSettings.KEY_DEVICE_NAME
-        private const val STARTUP_APP = AgentSettings.KEY_AUTO_LAUNCH_PACKAGE
         // methods
         fun start(context: Context) {
             context.startForegroundService(
