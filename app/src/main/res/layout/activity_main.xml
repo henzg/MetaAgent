@@ -12,6 +12,14 @@
         android:layout_height="wrap_content"
         android:textSize="24sp" />
 
+    <Switch
+        android:id="@+id/wireless_debugging_switch"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"
+        android:text="@string/keep_wireless_debugging"
+        android:textSize="24sp" />
+
     <Button
         android:id="@+id/refresh_button"
         android:layout_width="wrap_content"

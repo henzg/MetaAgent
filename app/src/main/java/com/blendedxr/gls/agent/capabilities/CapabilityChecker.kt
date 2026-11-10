@@ -8,6 +8,7 @@ import android.view.accessibility.AccessibilityManager
 import com.blendedxr.gls.agent.BuildConfig
 import com.blendedxr.gls.agent.accessibility.AgentAccessibilityService
 import com.blendedxr.gls.agent.admin.AdminReceiver
+import com.blendedxr.gls.agent.debugging.WirelessDebugging
 
 class CapabilityChecker(private val context: Context) {
     // member variables
@@ -15,7 +16,8 @@ class CapabilityChecker(private val context: Context) {
     private val accessibilityManager = context.getSystemService(AccessibilityManager::class.java)
     private val adminComponent = ComponentName(context, AdminReceiver::class.java)
 
-    fun checkAll(): List<Capability> = listOf(checkDeviceAdmin(), checkAccessibility(),)
+    fun checkAll(): List<Capability> = listOf(checkDeviceAdmin(), checkAccessibility(),
+        checkSecureSettings())
 
     // helper functs to populate checkAll
     private fun checkDeviceAdmin(): Capability {
@@ -38,6 +40,16 @@ class CapabilityChecker(private val context: Context) {
         val accessibilityDetail = if(isAccessibilityEnabled) "Accessibility Enabled" else "Accessibility Disabled"
 
         return Capability(name = accessibilityName, ok = isAccessibilityEnabled, detail = accessibilityDetail)
+    }
+
+    private fun checkSecureSettings(): Capability {
+        val canChange = WirelessDebugging.canChange(context)
+        val state = if (WirelessDebugging.isOn(context)) "on" else "off"
+        val detail = if (canChange) "Can manage wireless debugging (currently $state"
+                     else "Missing WRITE_SECURE_SETTINGS grant (wireless debugging $state)"
+
+        return Capability(name = "Secure Settings", ok = canChange, detail = detail)
+
     }
 
 }

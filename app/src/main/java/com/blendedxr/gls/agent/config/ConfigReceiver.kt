@@ -7,13 +7,14 @@ import android.content.Intent
 import android.util.Log
 import com.blendedxr.gls.agent.BuildConfig
 import com.blendedxr.gls.agent.accessibility.AgentAccessibilityService
+import com.blendedxr.gls.agent.debugging.WirelessDebugging
 import com.blendedxr.gls.agent.hub.HubStatus
 
 class ConfigReceiver: BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         when (intent.action) {
             ACTION_CONFIGURE -> configure(context, intent)
-            ACTION_STATUS -> reportStatus()
+            ACTION_STATUS -> reportStatus(context)
         }
         resultCode = Activity.RESULT_OK
     }
@@ -43,13 +44,17 @@ class ConfigReceiver: BroadcastReceiver() {
                 "keepWifiDebug=${settings.keepWirelessDebugging}")
     }
 
-    private fun reportStatus() {
+    private fun reportStatus(context: Context) {
         val hub = if (HubStatus.connected) 1 else 0
         val accessibility = if (AgentAccessibilityService.instance != null)
             1 else 0
+        val wifiDebug = if (WirelessDebugging.isOn(context)) 1 else 0
+        val wifiDebugKeep = if (AgentSettings(context).keepWirelessDebugging) 1 else 0
+        val secureSettings = if (WirelessDebugging.canChange(context)) 1 else 0
 
         // MDMs check-in step search for this
-        resultData = "hub=$hub accessibility=$accessibility"
+        resultData = "hub=$hub accessibility=$accessibility wifiDebug=$wifiDebug" +
+                "wifiDebugKeep=$wifiDebugKeep secureSettings=$secureSettings"
     }
     companion object {
         private const val TAG = "${BuildConfig.AGENT_NAME}:ConfigReceiver"

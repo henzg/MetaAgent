@@ -1,3 +1,4 @@
 <resources>
     <string name="refresh">Refresh</string>
+    <string name="keep_wireless_debugging">Keep wireless debugging on</string>
 </resources>
