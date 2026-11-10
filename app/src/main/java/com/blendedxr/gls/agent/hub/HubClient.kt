@@ -9,6 +9,7 @@ import kotlinx.coroutines.rx3.await
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.seconds
 
+import com.blendedxr.gls.agent.BuildConfig
 import com.blendedxr.gls.agent.actions.DeviceActions
 import com.blendedxr.gls.agent.config.AgentSettings
 
@@ -77,7 +78,7 @@ class HubClient(private val settings: AgentSettings,
     }
 
     companion object {
-        private const val TAG = "MrCosmo:Hub"
+        private const val TAG = "${BuildConfig.AGENT_NAME}:Hub"
         private val RETRY_DELAY = 5.seconds
     }
 }

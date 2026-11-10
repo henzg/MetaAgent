@@ -2,10 +2,16 @@ plugins {
     alias(libs.plugins.android.application)
 }
 
+val agentName = providers.gradleProperty("agentName").getOrElse("Agent")
 android {
     namespace = "com.blendedxr.gls.agent"
     compileSdk {
         version = release(37)
+    }
+
+    buildFeatures {
+        buildConfig = true
+        resValues = true
     }
 
     defaultConfig {
@@ -16,6 +22,10 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        buildConfigField("String", "AGENT_NAME", "\"$agentName\"")
+        resValue("string", "app_name", agentName)
+        resValue("string", "accessibility_description", "Lets $agentName switch apps.")
     }
 
     buildTypes {

@@ -5,6 +5,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.util.Log
+import com.blendedxr.gls.agent.BuildConfig
 import com.blendedxr.gls.agent.accessibility.AgentAccessibilityService
 import com.blendedxr.gls.agent.hub.HubStatus
 
@@ -45,7 +46,7 @@ class ConfigReceiver: BroadcastReceiver() {
         resultData = "hub=$hub accessibility=$accessibility"
     }
     companion object {
-        private const val TAG = "MrCosmo:ConfigReceiver"
+        private const val TAG = "${BuildConfig.AGENT_NAME}:ConfigReceiver"
         const val ACTION_CONFIGURE = "com.blendedxr.gls.agent.CONFIGURE"
         const val ACTION_STATUS = "com.blendedxr.gls.agent.STATUS"
     }

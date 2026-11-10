@@ -4,13 +4,14 @@ import android.accessibilityservice.AccessibilityService
 import android.annotation.SuppressLint
 import android.content.Intent
 import android.util.Log
+import com.blendedxr.gls.agent.BuildConfig
 import android.view.accessibility.AccessibilityEvent
 
 @SuppressLint("AccessibilityPolicy")
 class AgentAccessibilityService : AccessibilityService() {
 
     companion object {
-        const val TAG = "MrCosmo:Accessibility"
+        const val TAG = "${BuildConfig.AGENT_NAME}:Accessibility"
 
         @Volatile
         var instance: AgentAccessibilityService? = null

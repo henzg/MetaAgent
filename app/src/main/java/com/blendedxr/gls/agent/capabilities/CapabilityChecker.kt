@@ -5,6 +5,7 @@ import android.content.Context
 import android.app.admin.DevicePolicyManager
 import android.content.ComponentName
 import android.view.accessibility.AccessibilityManager
+import com.blendedxr.gls.agent.BuildConfig
 import com.blendedxr.gls.agent.accessibility.AgentAccessibilityService
 import com.blendedxr.gls.agent.admin.AdminReceiver
 
@@ -20,7 +21,7 @@ class CapabilityChecker(private val context: Context) {
     private fun checkDeviceAdmin(): Capability {
         val isAdmin = policyManager.isAdminActive(adminComponent)
         val deviceAdminName = "Admin Priv"
-        val deviceAdminDetail = if(isAdmin) "MrCosmo is your Admin" else "MrCosmo is under privileged."
+        val deviceAdminDetail = if(isAdmin) "${BuildConfig.AGENT_NAME} is and Admin" else "${BuildConfig.AGENT_NAME} is not an Admin."
         return Capability(name = deviceAdminName, ok = isAdmin, detail = deviceAdminDetail)
     }
 
