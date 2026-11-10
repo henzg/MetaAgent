@@ -22,6 +22,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import com.blendedxr.gls.agent.config.AgentSettings
+import com.blendedxr.gls.agent.debugging.WirelessDebuggingKeeper
 
 class AgentService : Service() {
 
@@ -33,6 +34,10 @@ class AgentService : Service() {
             ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
         hubClient = HubClient(AgentSettings(this), DeviceActions(this))
         scope.launch { hubClient.run() }
+
+        debuggingKeeper = WirelessDebuggingKeeper(this,AgentSettings(this), scope)
+        debuggingKeeper.start()
+
         Log.i(TAG, onCreateMessage)
     }
 
@@ -55,6 +60,7 @@ class AgentService : Service() {
 
     override fun onDestroy() {
         hubClient.stop()
+        debuggingKeeper.stop()
         scope.cancel()
         super.onDestroy()
     }
@@ -75,6 +81,7 @@ class AgentService : Service() {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private lateinit var hubClient: HubClient
+    private lateinit var debuggingKeeper: WirelessDebuggingKeeper
     companion object {
         private const val TAG = "${BuildConfig.AGENT_NAME}:Service"
         private const val CHANNEL_ID = "agent"

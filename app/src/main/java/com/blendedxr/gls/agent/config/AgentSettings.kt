@@ -1,6 +1,7 @@
 package com.blendedxr.gls.agent.config
 
 import android.content.Context
+import android.content.SharedPreferences
 
 class AgentSettings(context: Context) {
     private val prefs =
@@ -25,6 +26,17 @@ class AgentSettings(context: Context) {
     val isConfigured: Boolean
         get() = !hubUrl.isNullOrBlank() && !deviceId.isNullOrBlank()
 
+    var keepWirelessDebugging: Boolean
+        get() = prefs.getBoolean(KEY_KEEP_WIRELESS_DEBUGGING, false)
+        set(value) = prefs.edit().putBoolean(KEY_KEEP_WIRELESS_DEBUGGING, value).apply()
+
+    // listener functions for WirelessDebugging keeper
+    fun addListener(listener: SharedPreferences.OnSharedPreferenceChangeListener) =
+        prefs.registerOnSharedPreferenceChangeListener(listener)
+
+    fun removeListener(listener: SharedPreferences.OnSharedPreferenceChangeListener) =
+        prefs.unregisterOnSharedPreferenceChangeListener(listener)
+
     companion object {
         private const val FILE_NAME = "agent_settings"
         // keys should align with MDM
@@ -32,5 +44,7 @@ class AgentSettings(context: Context) {
         const val KEY_DEVICE_ID = "deviceId"
         const val KEY_DEVICE_NAME = "deviceName"
         const val KEY_AUTO_LAUNCH_PACKAGE = "autoLaunchPackage"
+
+        const val KEY_KEEP_WIRELESS_DEBUGGING = "keepWirelessDebugging"
     }
 }

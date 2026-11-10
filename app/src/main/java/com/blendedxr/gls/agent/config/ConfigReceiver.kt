@@ -33,8 +33,14 @@ class ConfigReceiver: BroadcastReceiver() {
         intent.getStringExtra(AgentSettings.KEY_AUTO_LAUNCH_PACKAGE)?.let{
             settings.autoLaunchPackage = it
         }
+
+        if (intent.hasExtra(AgentSettings.KEY_KEEP_WIRELESS_DEBUGGING)) {
+            settings.keepWirelessDebugging = intent.getBooleanExtra(AgentSettings.KEY_KEEP_WIRELESS_DEBUGGING, false)
+        }
+
         Log.i(TAG, "Configured: hub=${settings.hubUrl}|id=${settings.deviceId}|" +
-                "name=${settings.deviceName}|waitingroom=${settings.autoLaunchPackage}")
+                "name=${settings.deviceName}|waitingroom=${settings.autoLaunchPackage}|" +
+                "keepWifiDebug=${settings.keepWirelessDebugging}")
     }
 
     private fun reportStatus() {
