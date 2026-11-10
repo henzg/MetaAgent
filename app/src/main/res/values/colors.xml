@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Matches common/BXP.UI.Theme/wwwroot/theme.css in Blended-XP -->
+    <color name="bxp_bg_app">#0D1117</color>
+    <color name="bxp_bg_panel">#161B22</color>
+    <color name="bxp_border_subtle">#0FFFFFFF</color>
+
+    <color name="bxp_purple">#7C4DFF</color>
+    <color name="bxp_blue">#448AFF</color>
+    <color name="bxp_purple_light">#B794FF</color>
+
+    <color name="bxp_success">#4ADE80</color>
+    <color name="bxp_error">#EF4444</color>
+
+    <color name="bxp_text_primary">#FFFFFF</color>
+    <color name="bxp_text_secondary">#888888</color>
+</resources>

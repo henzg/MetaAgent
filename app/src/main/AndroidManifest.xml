@@ -29,6 +29,9 @@
             android:name=".MainActivity"
             android:exported="true"
             android:theme="@style/Theme.ControlAgent">
+            <layout
+                android:defaultWidth="1024dp"
+                android:defaultHeight="800dp" />
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />

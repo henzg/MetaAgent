@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingVertical="14dp">
+
+    <View
+        android:id="@+id/status_dot"
+        android:layout_width="14dp"
+        android:layout_height="14dp"
+        android:background="@drawable/status_dot" />
+
+    <TextView
+        android:id="@+id/capability_name"
+        style="@style/AgentText.RowName"
+        android:layout_width="240dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp" />
+
+    <TextView
+        android:id="@+id/capability_detail"
+        style="@style/AgentText.RowDetail"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1" />
+</LinearLayout>

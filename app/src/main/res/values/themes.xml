@@ -1,5 +1,55 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <style name="Theme.ControlAgent" parent="android:Theme.Material.Light.NoActionBar" />
+    <style name="Theme.ControlAgent" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/bxp_bg_app</item>
+        <item name="android:statusBarColor">@color/bxp_bg_app</item>
+        <item name="android:colorPrimary">@color/bxp_bg_panel</item>
+        <item name="android:colorAccent">@color/bxp_blue</item>
+        <item name="android:textColorPrimary">@color/bxp_text_primary</item>
+        <item name="android:textColorSecondary">@color/bxp_text_secondary</item>
+    </style>
+
+    <style name="AgentPanel">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">12dp</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:paddingHorizontal">24dp</item>
+        <item name="android:paddingVertical">12dp</item>
+        <item name="android:background">@drawable/bg_panel</item>
+    </style>
+
+    <style name="AgentText" />
+
+    <style name="AgentText.Title">
+        <item name="android:textSize">34sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/bxp_text_primary</item>
+    </style>
+
+    <style name="AgentText.OnHeader">
+        <item name="android:textSize">18sp</item>
+        <item name="android:textColor">@color/bxp_text_primary</item>
+        <item name="android:alpha">0.8</item>
+    </style>
+
+    <style name="AgentText.Section">
+        <item name="android:textSize">16sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:letterSpacing">0.1</item>
+        <item name="android:textColor">@color/bxp_purple_light</item>
+    </style>
+
+    <style name="AgentText.RowName">
+        <item name="android:textSize">22sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/bxp_text_primary</item>
+    </style>
+
+    <style name="AgentText.RowDetail">
+        <item name="android:textSize">18sp</item>
+        <item name="android:textColor">@color/bxp_text_secondary</item>
+    </style>
 </resources>

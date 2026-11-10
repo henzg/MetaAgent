@@ -8,7 +8,9 @@ import android.view.accessibility.AccessibilityManager
 import com.blendedxr.gls.agent.BuildConfig
 import com.blendedxr.gls.agent.accessibility.AgentAccessibilityService
 import com.blendedxr.gls.agent.admin.AdminReceiver
+import com.blendedxr.gls.agent.config.AgentSettings
 import com.blendedxr.gls.agent.debugging.WirelessDebugging
+import com.blendedxr.gls.agent.hub.HubStatus
 
 class CapabilityChecker(private val context: Context) {
     // member variables
@@ -16,14 +18,26 @@ class CapabilityChecker(private val context: Context) {
     private val accessibilityManager = context.getSystemService(AccessibilityManager::class.java)
     private val adminComponent = ComponentName(context, AdminReceiver::class.java)
 
-    fun checkAll(): List<Capability> = listOf(checkDeviceAdmin(), checkAccessibility(),
+    fun checkAll(): List<Capability> = listOf(checkHub(), checkAccessibility(), checkDeviceAdmin(),
         checkSecureSettings())
 
     // helper functs to populate checkAll
+    private fun checkHub(): Capability {
+        val hubUrl = AgentSettings(context).hubUrl
+        val isConnected = HubStatus.connected
+        val hubDetail = when {
+            hubUrl.isNullOrBlank() -> "Not configured"
+            isConnected -> "Connected to $hubUrl"
+            else -> "Connecting to $hubUrl"
+        }
+
+        return Capability(name = "Hub", ok = isConnected, detail = hubDetail)
+    }
+
     private fun checkDeviceAdmin(): Capability {
         val isAdmin = policyManager.isAdminActive(adminComponent)
-        val deviceAdminName = "Admin Priv"
-        val deviceAdminDetail = if(isAdmin) "${BuildConfig.AGENT_NAME} is and Admin" else "${BuildConfig.AGENT_NAME} is not an Admin."
+        val deviceAdminName = "Device Admin"
+        val deviceAdminDetail = if(isAdmin) "${BuildConfig.AGENT_NAME} is an admin" else "Not an admin (optional)"
         return Capability(name = deviceAdminName, ok = isAdmin, detail = deviceAdminDetail)
     }
 
@@ -36,8 +50,8 @@ class CapabilityChecker(private val context: Context) {
             ComponentName(info.resolveInfo.serviceInfo.packageName, info.resolveInfo.serviceInfo.name) ==
                     serviceComponent
         }
-        val accessibilityName = "Security Clearance"
-        val accessibilityDetail = if(isAccessibilityEnabled) "Accessibility Enabled" else "Accessibility Disabled"
+        val accessibilityName = "Accessibility"
+        val accessibilityDetail = if(isAccessibilityEnabled) "Enabled" else "Disabled"
 
         return Capability(name = accessibilityName, ok = isAccessibilityEnabled, detail = accessibilityDetail)
     }
@@ -45,8 +59,8 @@ class CapabilityChecker(private val context: Context) {
     private fun checkSecureSettings(): Capability {
         val canChange = WirelessDebugging.canChange(context)
         val state = if (WirelessDebugging.isOn(context)) "on" else "off"
-        val detail = if (canChange) "Can manage wireless debugging (currently $state"
-                     else "Missing WRITE_SECURE_SETTINGS grant (wireless debugging $state)"
+        val detail = if (canChange) "Granted, wireless debugging $state"
+                     else "Not granted, wireless debugging $state"
 
         return Capability(name = "Secure Settings", ok = canChange, detail = detail)
 
