@@ -10,6 +10,7 @@ import com.blendedxr.gls.agent.accessibility.AgentAccessibilityService
 import com.blendedxr.gls.agent.admin.AdminReceiver
 import com.blendedxr.gls.agent.config.AgentSettings
 import com.blendedxr.gls.agent.debugging.WirelessDebugging
+import com.blendedxr.gls.agent.doubletap.DoubleTap
 import com.blendedxr.gls.agent.hub.HubStatus
 
 class CapabilityChecker(private val context: Context) {
@@ -19,7 +20,7 @@ class CapabilityChecker(private val context: Context) {
     private val adminComponent = ComponentName(context, AdminReceiver::class.java)
 
     fun checkAll(): List<Capability> = listOf(checkHub(), checkAccessibility(), checkDeviceAdmin(),
-        checkSecureSettings())
+        checkSecureSettings(), checkDoubleTap())
 
     // helper functs to populate checkAll
     private fun checkHub(): Capability {
@@ -63,7 +64,20 @@ class CapabilityChecker(private val context: Context) {
                      else "Not granted, wireless debugging $state"
 
         return Capability(name = "Secure Settings", ok = canChange, detail = detail)
+    }
+    private fun checkDoubleTap(): Capability {
+        val offBoot = AgentSettings(context).doubleTapOffBoot
+        val isOff = offBoot != -1 && offBoot == DoubleTap.currentBoot(context)
+        val wasUndone = offBoot != -1 && !isOff
 
+        val doubleTapName = "Double Tap"
+        val doubleTapDetail = when {
+            isOff -> "Off, turned off by the MDM"
+            wasUndone -> "On, a reboot undid it. Waiting for the MDM"
+            else -> "On, not turned off for this headset"
+        }
+
+        return Capability(name = doubleTapName, ok = !wasUndone, detail = doubleTapDetail)
     }
 
 }

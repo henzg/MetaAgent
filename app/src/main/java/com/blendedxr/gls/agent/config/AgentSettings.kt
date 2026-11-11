@@ -30,6 +30,10 @@ class AgentSettings(context: Context) {
         get() = prefs.getBoolean(KEY_KEEP_WIRELESS_DEBUGGING, false)
         set(value) = prefs.edit().putBoolean(KEY_KEEP_WIRELESS_DEBUGGING, value).apply()
 
+    var doubleTapOffBoot: Int
+        get() = prefs.getInt(KEY_DOUBLE_TAP_OFF_BOOT, -1)
+        set(value) = prefs.edit().putInt(KEY_DOUBLE_TAP_OFF_BOOT, value).apply()
+
     // listener functions for WirelessDebugging keeper
     fun addListener(listener: SharedPreferences.OnSharedPreferenceChangeListener) =
         prefs.registerOnSharedPreferenceChangeListener(listener)
@@ -44,7 +48,8 @@ class AgentSettings(context: Context) {
         const val KEY_DEVICE_ID = "deviceId"
         const val KEY_DEVICE_NAME = "deviceName"
         const val KEY_AUTO_LAUNCH_PACKAGE = "autoLaunchPackage"
-
         const val KEY_KEEP_WIRELESS_DEBUGGING = "keepWirelessDebugging"
+        const val KEY_DOUBLE_TAP_OFF = "doubleTapOff"
+        const val KEY_DOUBLE_TAP_OFF_BOOT = "doubleTapOffBoot"
     }
 }
